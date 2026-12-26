@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { NavLink } from "react-router";
 import { useGetTrendingQuery } from "./api";
 import { isEnglish } from "../utils/language";
+import { ContinueWatchingRow } from "../components/ContinueWatchingRow";
 
 const PAGE_KEY = "justwatchpage";
 
@@ -9,7 +10,6 @@ const getStoredPage = (): number => {
   const stored = Number(localStorage.getItem(PAGE_KEY));
   return Number.isInteger(stored) && stored > 0 ? stored : 1;
 };
-
 
 const getPageWindow = (current: number, total: number): number[] => {
   if (total <= 7) {
@@ -28,8 +28,9 @@ export const HomePage = () => {
   const [page, setPage] = useState<number>(getStoredPage);
   const english = isEnglish();
 
-  const { data, isLoading, isError, isFetching } =
-    useGetTrendingQuery(page.toString());
+  const { data, isLoading, isError, isFetching } = useGetTrendingQuery(
+    page.toString(),
+  );
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -51,13 +52,14 @@ export const HomePage = () => {
 
   return (
     <div className="flex flex-col items-center gap-6">
+      <ContinueWatchingRow />
       <section className="flex flex-col gap-5 w-full">
-        <div className="flex items-baseline justify-between animate-[fade-in_0.4s_ease-out]">
-          <h1 className="text-2xl text-white font-semibold">
+        <div className="flex items-baseline justify-between gap-3 animate-[fade-in_0.4s_ease-out]">
+          <h1 className="text-xl sm:text-2xl text-white font-semibold">
             {english ? "Trending" : "В тренде"}
           </h1>
           {data && (
-            <span className="text-white/50 text-sm">
+            <span className="text-white/50 text-xs sm:text-sm whitespace-nowrap">
               {english ? "Page" : "Страница"} {String(page)} /{" "}
               {String(totalPages)}
             </span>
@@ -72,7 +74,7 @@ export const HomePage = () => {
             {Array.from({ length: 10 }, (_, i) => (
               <div
                 key={i}
-                className="w-40 md:w-60 aspect-[2/3] bg-zinc-800/80 rounded animate-pulse"
+                className="w-full aspect-[2/3] bg-zinc-800/80 rounded animate-pulse"
                 style={{ animationDelay: `${String(i * 60)}ms` }}
               />
             ))}
@@ -81,7 +83,7 @@ export const HomePage = () => {
 
         {isError && (
           <div className="flex flex-col items-center gap-3 py-10 animate-[fade-in_0.4s_ease-out]">
-            <p className="text-red-400">
+            <p className="text-red-400 text-sm sm:text-base text-center">
               {english
                 ? "Failed to load trending titles."
                 : "Не удалось загрузить тренды."}
@@ -99,13 +101,12 @@ export const HomePage = () => {
         )}
 
         {!showSkeleton && !isError && results.length === 0 && (
-          <p className="text-zinc-400 py-10 text-center animate-[fade-in_0.4s_ease-out]">
+          <p className="text-zinc-400 py-10 text-center text-sm sm:text-base animate-[fade-in_0.4s_ease-out]">
             {english
               ? "No trending titles on this page."
               : "На этой странице нет трендов."}
           </p>
         )}
-
         {!showSkeleton && !isError && results.length > 0 && (
           <div
             key={`grid-${String(page)}`}
@@ -130,17 +131,17 @@ export const HomePage = () => {
                   style={{ animationDelay: `${String(i * 40)}ms` }}
                 >
                   <img
-                    className="w-40 md:w-60 transition duration-300 group-hover:-translate-y-2 group-hover:brightness-75 cursor-pointer select-none rounded-md"
+                    className="w-full aspect-[2/3] object-cover transition duration-300 group-hover:-translate-y-2 group-hover:brightness-75 cursor-pointer select-none rounded-md"
                     src={`https://image.tmdb.org/t/p/w1280/${el.poster_path}`}
                     alt={title}
                     loading="lazy"
                   />
                   {rating !== null && (
-                    <span className="absolute top-2 right-2 bg-black/70 text-yellow-400 text-xs font-semibold px-1.5 py-0.5 rounded">
+                    <span className="absolute top-2 right-2 bg-black/70 text-yellow-400 text-[10px] sm:text-xs font-semibold px-1.5 py-0.5 rounded">
                       ★ {rating}
                     </span>
                   )}
-                  <p className="text-white text-sm mt-1 line-clamp-2 max-w-40 md:max-w-60 opacity-0 group-hover:opacity-100 transition duration-300">
+                  <p className="text-white text-xs sm:text-sm mt-1 line-clamp-2 w-full opacity-0 group-hover:opacity-100 transition duration-300">
                     {title}
                   </p>
                 </NavLink>
@@ -160,38 +161,44 @@ export const HomePage = () => {
               }}
               disabled={!canPrev}
               aria-label="Previous page"
-              className="text-xl text-white bg-zinc-800 hover:bg-zinc-700 p-2 px-3 rounded disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-zinc-800 cursor-pointer transition"
+              className="text-lg sm:text-xl text-white bg-zinc-800 hover:bg-zinc-700 p-2 px-3 rounded disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-zinc-800 cursor-pointer transition"
             >
               ‹
             </button>
 
-            {pageWindow.map((p, i) =>
-              p === -1 ? (
-                <span
-                  key={`ellipsis-${String(i)}`}
-                  className="text-white/50 px-1 select-none"
-                >
-                  …
-                </span>
-              ) : (
-                <button
-                  key={p}
-                  type="button"
-                  onClick={() => {
-                    goToPage(p);
-                  }}
-                  aria-label={`Page ${String(p)}`}
-                  aria-current={p === page ? "page" : undefined}
-                  className={`min-w-9 text-center p-2 px-3 rounded cursor-pointer transition ${
-                    p === page
-                      ? "bg-yellow-400 text-black font-semibold"
-                      : "bg-zinc-800 text-white hover:bg-zinc-700"
-                  }`}
-                >
-                  {p}
-                </button>
-              ),
-            )}
+            <span className="sm:hidden text-lg text-yellow-400 bg-zinc-800 p-2 px-3 rounded select-none">
+              {page}
+            </span>
+
+            <div className="hidden sm:flex items-center gap-1 sm:gap-2">
+              {pageWindow.map((p, i) =>
+                p === -1 ? (
+                  <span
+                    key={`ellipsis-${String(i)}`}
+                    className="text-white/50 px-1 select-none"
+                  >
+                    …
+                  </span>
+                ) : (
+                  <button
+                    key={p}
+                    type="button"
+                    onClick={() => {
+                      goToPage(p);
+                    }}
+                    aria-label={`Page ${String(p)}`}
+                    aria-current={p === page ? "page" : undefined}
+                    className={`min-w-9 text-center p-2 px-3 rounded cursor-pointer transition ${
+                      p === page
+                        ? "bg-yellow-400 text-black font-semibold"
+                        : "bg-zinc-800 text-white hover:bg-zinc-700"
+                    }`}
+                  >
+                    {p}
+                  </button>
+                ),
+              )}
+            </div>
 
             <button
               type="button"
@@ -200,7 +207,7 @@ export const HomePage = () => {
               }}
               disabled={!canNext}
               aria-label="Next page"
-              className="text-xl text-white bg-zinc-800 hover:bg-zinc-700 p-2 px-3 rounded disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-zinc-800 cursor-pointer transition"
+              className="text-lg sm:text-xl text-white bg-zinc-800 hover:bg-zinc-700 p-2 px-3 rounded disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-zinc-800 cursor-pointer transition"
             >
               ›
             </button>

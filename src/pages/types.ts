@@ -196,3 +196,67 @@ export interface SeasonDetails {
   season_number: number;
   vote_average: number;
 }
+
+export interface CastMember {
+  adult: boolean;
+  cast_id: number;
+  character: string;
+  credit_id: string;
+  gender: number;
+  id: number;
+  known_for_department: string;
+  name: string;
+  order: number;
+  original_name: string;
+  popularity: number;
+  profile_path: string | null;
+}
+
+export interface Credits {
+  id: number;
+  cast: CastMember[];
+  crew: unknown[];
+}
+
+export interface PersonKnownFor {
+  adult: boolean;
+  backdrop_path: string | null;
+  genre_ids: number[];
+  id: number;
+  media_type: "movie" | "tv";
+  original_language: string;
+  original_title?: string;
+  original_name?: string;
+  overview: string;
+  popularity: number;
+  poster_path: string | null;
+  release_date?: string;
+  first_air_date?: string;
+  title?: string;
+  name?: string;
+  video: boolean;
+  vote_average: number;
+  vote_count: number;
+}
+
+export interface PersonDetails {
+  adult: boolean;
+  also_known_as: string[];
+  biography: string;
+  birthday: string | null;
+  deathday: string | null;
+  gender: number;
+  homepage: string | null;
+  id: number;
+  imdb_id: string | null;
+  known_for_department: string;
+  name: string;
+  place_of_birth: string | null;
+  popularity: number;
+  profile_path: string | null;
+}
+
+export interface PersonCredits {
+  id: number;
+  cast: PersonKnownFor[];
+}

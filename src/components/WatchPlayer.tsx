@@ -1,15 +1,14 @@
 import { useState } from "react";
-
-const LANG_KEY = "justwatchlanguage";
-const isEnglish = (): boolean => localStorage.getItem(LANG_KEY) === "en";
+import { isEnglish } from "../utils/language";
+import { saveContinueItem } from "../utils/continueWatching";
 
 type Server = "vidsrc" | "2embed" | "vidlink" | "vidfast";
 
 const SERVERS: { id: Server; label: string }[] = [
-  { id: "vidfast", label: "VidFast" },
   { id: "vidsrc", label: "VidSrc" },
   { id: "2embed", label: "2Embed" },
   { id: "vidlink", label: "VidLink" },
+  { id: "vidfast", label: "VidFast" },
 ];
 
 const buildUrl = (
@@ -44,13 +43,21 @@ export const WatchPlayer = ({
   tmdbId,
   season = null,
   episode = null,
+  title = "",
+  posterPath = null,
+  voteAverage = 0,
+  kind = "movie",
 }: {
   tmdbId: string;
   season?: string | null;
   episode?: string | null;
+  title?: string;
+  posterPath?: string | null;
+  voteAverage?: number;
+  kind?: "movie" | "tv";
 }) => {
   const english = isEnglish();
-  const [server, setServer] = useState<Server>("vidfast");
+  const [server, setServer] = useState<Server>("vidsrc");
   const [loaded, setLoaded] = useState(false);
 
   const url = buildUrl(server, tmdbId, season, episode);
@@ -60,14 +67,36 @@ export const WatchPlayer = ({
     setServer(next);
   };
 
+  const handleLoad = () => {
+    setLoaded(true);
+    if (title === "") return;
+    const idNum = Number(tmdbId);
+    if (!Number.isFinite(idNum)) return;
+    const seasonNum = season !== null ? Number(season) : undefined;
+    const episodeNum = episode !== null ? Number(episode) : undefined;
+    saveContinueItem({
+      id: idNum,
+      kind,
+      title,
+      poster_path: posterPath,
+      vote_average: voteAverage,
+      ...(seasonNum !== undefined &&
+      episodeNum !== undefined &&
+      Number.isFinite(seasonNum) &&
+      Number.isFinite(episodeNum)
+        ? { season: seasonNum, episode: episodeNum }
+        : {}),
+    });
+  };
+
   return (
-    <div className="mt-10">
-      <div className="flex items-center justify-between mb-4 flex-wrap gap-3">
-        <h2 className="text-white text-xl font-semibold [text-shadow:0_2px_10px_rgba(0,0,0,0.7)]">
+    <div className="mt-6 md:mt-10">
+      <div className="flex items-center justify-between mb-3 sm:mb-4 gap-3 flex-wrap">
+        <h2 className="text-lg sm:text-xl text-white font-semibold [text-shadow:0_2px_10px_rgba(0,0,0,0.7)]">
           {english ? "Watch" : "Смотреть"}
         </h2>
 
-        <div className="flex items-center gap-1 bg-black/40 rounded-full p-1 border border-white/10">
+        <div className="flex items-center gap-1 bg-black/40 rounded-full p-1 border border-white/10 overflow-x-auto max-w-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {SERVERS.map((s) => (
             <button
               key={s.id}
@@ -75,7 +104,7 @@ export const WatchPlayer = ({
               onClick={() => {
                 changeServer(s.id);
               }}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-full transition-colors cursor-pointer ${
+              className={`px-2.5 sm:px-3 py-1 sm:py-1.5 text-[10px] sm:text-xs font-semibold rounded-full transition-colors cursor-pointer whitespace-nowrap ${
                 server === s.id
                   ? "bg-yellow-400 text-black"
                   : "text-white/70 hover:text-white hover:bg-white/10"
@@ -92,7 +121,7 @@ export const WatchPlayer = ({
           <div className="absolute inset-0 flex items-center justify-center bg-zinc-900/80">
             <div className="flex flex-col items-center gap-3">
               <div className="w-8 h-8 border-2 border-yellow-400 border-t-transparent rounded-full animate-spin" />
-              <span className="text-white/70 text-sm">
+              <span className="text-white/70 text-xs sm:text-sm">
                 {english ? "Loading player…" : "Загрузка плеера…"}
               </span>
             </div>
@@ -107,13 +136,11 @@ export const WatchPlayer = ({
           allowFullScreen
           allow="autoplay; encrypted-media; picture-in-picture"
           referrerPolicy="origin"
-          onLoad={() => {
-            setLoaded(true);
-          }}
+          onLoad={handleLoad}
         />
       </div>
 
-      <p className="text-white/40 text-xs mt-2 [text-shadow:0_1px_4px_rgba(0,0,0,0.7)]">
+      <p className="text-white/40 text-[10px] sm:text-xs mt-2 [text-shadow:0_1px_4px_rgba(0,0,0,0.7)]">
         {english
           ? "If the player doesn't load, try another server above."
           : "Если плеер не загрузился, попробуйте другой сервер выше."}
