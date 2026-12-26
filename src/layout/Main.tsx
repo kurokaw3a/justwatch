@@ -3,13 +3,12 @@ import { NavLink, Outlet } from "react-router";
 import search_icon from "../assets/search.svg";
 import { useGetSearchMovieQuery, useGetSearchTvQuery } from "../pages/api";
 import { ScrollToTop } from "../components/ScrollToTop";
+import { getLanguage } from "../utils/language";
 
 const LANG_KEY = "justwatchlanguage";
 
 export const MainLayout = () => {
-  const [language, setLanguage] = useState<string>(
-    () => localStorage.getItem(LANG_KEY) ?? "en",
-  );
+ const [language, setLanguage] = useState<string>(getLanguage);
   const [inputValue, setInputValue] = useState<string>("");
   const [keyword, setKeyword] = useState<string>("");
   const [isSearchOpen, setIsSearchOpen] = useState(false);

@@ -6,10 +6,11 @@ import {
   useGetTvByIdQuery,
   useGetTvVideosQuery,
 } from "./api";
+import { WatchPlayer } from "../components/WatchPlayer";
 import type { MovieDetails, TvDetails } from "./types";
+import { isEnglish } from "../utils/language";
 
 const IMG_BASE = "https://image.tmdb.org/t/p";
-const LANG_KEY = "justwatchlanguage";
 
 const formatRuntime = (minutes: number): string => {
   const h = Math.floor(minutes / 60);
@@ -32,7 +33,6 @@ const formatDate = (date: string | null): string =>
 const isTvDetails = (d: MovieDetails | TvDetails): d is TvDetails =>
   "first_air_date" in d;
 
-const isEnglish = (): boolean => localStorage.getItem(LANG_KEY) === "en";
 
 export const OverviewPage = ({ tv }: { tv?: boolean }) => {
   const { id } = useParams();
@@ -493,7 +493,7 @@ export const OverviewPage = ({ tv }: { tv?: boolean }) => {
             </div>
           </div>
         )}
-
+        {!isTv && <WatchPlayer tmdbId={mediaId} />}
         {videos && videos.results.length > 0 && (
           <div
             className="mt-10 animate-[fade-in-up_0.5s_ease-out_both]"

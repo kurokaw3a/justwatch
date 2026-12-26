@@ -1,16 +1,15 @@
 import { useEffect, useState } from "react";
 import { NavLink } from "react-router";
 import { useGetTrendingQuery } from "./api";
+import { isEnglish } from "../utils/language";
 
 const PAGE_KEY = "justwatchpage";
-const LANG_KEY = "justwatchlanguage";
 
 const getStoredPage = (): number => {
   const stored = Number(localStorage.getItem(PAGE_KEY));
   return Number.isInteger(stored) && stored > 0 ? stored : 1;
 };
 
-const isEnglish = (): boolean => localStorage.getItem(LANG_KEY) === "en";
 
 const getPageWindow = (current: number, total: number): number[] => {
   if (total <= 7) {
