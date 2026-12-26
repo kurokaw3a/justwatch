@@ -7,6 +7,8 @@ import {
   useGetMovieVideosQuery,
   useGetTvByIdQuery,
   useGetTvVideosQuery,
+  useGetMovieCreditsQuery,
+  useGetTvCreditsQuery,
 } from "./api";
 import type { MovieDetails, TvDetails } from "./types";
 import { isEnglish } from "../utils/language";
@@ -14,11 +16,11 @@ import { WatchPlayer } from "../components/WatchPlayer";
 import { WatchlistButton } from "../components/WatchlistButton";
 import { Recommendations } from "../components/Recommendations";
 import type { RecommendationItem } from "../components/Recommendations";
-import { useGetMovieCreditsQuery, useGetTvCreditsQuery } from "./api";
 import { CastList } from "../components/CastList";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { Breadcrumbs } from "../components/Breadcrumbs";
 import { ShareButton } from "../components/ShareButton";
+import { BackdropLayer } from "../components/BackdropLayer";
 
 const IMG_BASE = "https://image.tmdb.org/t/p";
 
@@ -109,9 +111,19 @@ export const OverviewPage = ({ tv }: { tv?: boolean }) => {
   const data: MovieDetails | TvDetails | undefined = tv ? show : movie;
   const videos = tv ? showVideos : movieVideos;
   const isLoading = tv ? showLoading : movieLoading;
-  const titlePreview = data ? (isTvDetails(data) ? data.name : data.title) : "";
+
+  const isStale = data !== undefined && String(data.id) !== mediaId;
+
+  const titlePreview =
+    data !== undefined && !isStale
+      ? isTvDetails(data)
+        ? data.name
+        : data.title
+      : "";
+
   useDocumentTitle(titlePreview);
-  if (isLoading) {
+
+  if (isLoading || isStale) {
     return (
       <div
         key={`skeleton-${mediaId}`}
@@ -216,19 +228,9 @@ export const OverviewPage = ({ tv }: { tv?: boolean }) => {
 
   return (
     <div className="relative">
-      {backdrop && (
-        <>
-          <div
-            style={{
-              backgroundImage: `url('${IMG_BASE}/w1920_and_h1080_multi_faces/${backdrop}')`,
-            }}
-            className="fixed inset-0 -z-1 bg-cover bg-center animate-[fade-in_0.6s_ease-out]"
-          />
-          <div className="fixed inset-0 -z-1 bg-black/35 animate-[fade-in_0.6s_ease-out]" />
-        </>
-      )}
+      <BackdropLayer path={backdrop} />
 
-      <div key={`content-${mediaId}`} className="relative z-1 pt-2 md:pt-5">
+      <div key={`content-${String(data.id)}`} className="relative z-1 pt-2 md:pt-5">
         <Breadcrumbs
           items={[
             { label: english ? "Home" : "Главная", to: "/" },
@@ -451,6 +453,7 @@ export const OverviewPage = ({ tv }: { tv?: boolean }) => {
             </div>
           )}
         </div>
+
         {!isTv && (
           <div
             className="animate-[fade-in-up_0.5s_ease-out_both]"
@@ -579,6 +582,7 @@ export const OverviewPage = ({ tv }: { tv?: boolean }) => {
             />
           </div>
         )}
+
         {cast.length > 0 && (
           <div
             className="animate-[fade-in-up_0.5s_ease-out_both]"
@@ -587,6 +591,7 @@ export const OverviewPage = ({ tv }: { tv?: boolean }) => {
             <CastList cast={cast} />
           </div>
         )}
+
         {videos && videos.results.length > 0 && (
           <div
             className="mt-8 md:mt-10 animate-[fade-in-up_0.5s_ease-out_both]"
