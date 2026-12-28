@@ -1,12 +1,15 @@
 import { BrowserRouter } from "react-router";
 import "./App.css";
 import { Main } from "./routes/Main";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 
 function App() {
   return (
-    <BrowserRouter>
-      <Main />
-    </BrowserRouter>
+    <ErrorBoundary>
+      <BrowserRouter>
+        <Main />
+      </BrowserRouter>
+    </ErrorBoundary>
   );
 }
 

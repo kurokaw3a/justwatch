@@ -211,11 +211,26 @@ export interface CastMember {
   popularity: number;
   profile_path: string | null;
 }
+export interface CrewMember {
+  adult: boolean;
+  credit_id: string;
+  department: string;
+  gender: number;
+  id: number;
+  job: string;
+  known_for_department: string;
+  name: string;
+  original_name: string;
+  popularity: number;
+  profile_path: string | null;
+}
+
+
 
 export interface Credits {
   id: number;
   cast: CastMember[];
-  crew: unknown[];
+  crew: CrewMember[];
 }
 
 export interface PersonKnownFor {
@@ -260,3 +275,4 @@ export interface PersonCredits {
   id: number;
   cast: PersonKnownFor[];
 }
+

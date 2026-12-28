@@ -1,10 +1,16 @@
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { Suspense, useEffect, useRef, useState, type ChangeEvent } from "react";
 import { NavLink, Outlet, useLocation } from "react-router";
 import search_icon from "../assets/search.svg";
 import { useGetSearchMovieQuery, useGetSearchTvQuery } from "../pages/api";
 import { ScrollToTop } from "../components/ScrollToTop";
 
 const LANG_KEY = "justwatchlanguage";
+const PageFallback = () => (
+  <div className="flex flex-col items-center justify-center gap-3 py-20">
+    <div className="w-8 h-8 border-2 border-yellow-400 border-t-transparent rounded-full animate-spin" />
+    <span className="text-white/60 text-sm">Loading…</span>
+  </div>
+);
 
 export const MainLayout = () => {
   const location = useLocation();
@@ -284,7 +290,9 @@ export const MainLayout = () => {
       </header>
       <main className="p-4 sm:p-5 md:pl-20 md:pr-20">
         <div className="container">
-          <Outlet />
+          <Suspense fallback={<PageFallback />}>
+            <Outlet />
+          </Suspense>
         </div>
       </main>
       <ScrollToTop />

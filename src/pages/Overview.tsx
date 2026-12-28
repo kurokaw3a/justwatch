@@ -230,23 +230,28 @@ export const OverviewPage = ({ tv }: { tv?: boolean }) => {
     <div className="relative">
       <BackdropLayer path={backdrop} />
 
-      <div key={`content-${String(data.id)}`} className="relative z-1 pt-2 md:pt-5">
-        <Breadcrumbs
-          items={[
-            { label: english ? "Home" : "Главная", to: "/" },
-            {
-              label: tv
-                ? english
-                  ? "TV"
-                  : "Сериалы"
-                : english
-                  ? "Movies"
-                  : "Фильмы",
-              to: tv ? "/tv" : "/movies",
-            },
-            { label: title },
-          ]}
-        />
+      <div
+        key={`content-${String(data.id)}`}
+        className="relative z-1 pt-2 md:pt-5"
+      >
+        <div className="mb-4">
+          <Breadcrumbs
+            items={[
+              { label: english ? "Home" : "Главная", to: "/" },
+              {
+                label: tv
+                  ? english
+                    ? "TV"
+                    : "Сериалы"
+                  : english
+                    ? "Movies"
+                    : "Фильмы",
+                to: tv ? "/tv" : "/movies",
+              },
+              { label: title },
+            ]}
+          />
+        </div>
 
         <div
           className="flex flex-col md:flex-row gap-6 md:gap-8 animate-[fade-in-up_0.5s_ease-out_both]"
