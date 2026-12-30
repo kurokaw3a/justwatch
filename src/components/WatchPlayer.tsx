@@ -5,10 +5,10 @@ import { saveContinueItem } from "../utils/continueWatching";
 type Server = "vidsrc" | "2embed" | "vidlink" | "vidfast";
 
 const SERVERS: { id: Server; label: string }[] = [
+  { id: "vidfast", label: "VidFast" },
   { id: "vidsrc", label: "VidSrc" },
   { id: "2embed", label: "2Embed" },
   { id: "vidlink", label: "VidLink" },
-  { id: "vidfast", label: "VidFast" },
 ];
 
 const buildUrl = (
