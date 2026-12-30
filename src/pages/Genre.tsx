@@ -2,19 +2,7 @@ import { useEffect, useState } from "react";
 import { NavLink, useParams } from "react-router";
 import { useDiscoverByGenreQuery, useGetGenresQuery } from "./api";
 import { isEnglish } from "../utils/language";
-
-const getPageWindow = (current: number, total: number): number[] => {
-  if (total <= 7) {
-    return Array.from({ length: total }, (_, i) => i + 1);
-  }
-  if (current <= 4) {
-    return [1, 2, 3, 4, 5, -1, total];
-  }
-  if (current >= total - 3) {
-    return [1, -1, total - 4, total - 3, total - 2, total - 1, total];
-  }
-  return [1, -1, current - 1, current, current + 1, -1, total];
-};
+import { Pagination } from "../components/Pagination";
 
 export const GenrePage = () => {
   const { kind, genreId } = useParams();
@@ -39,17 +27,8 @@ export const GenrePage = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [page]);
 
-  const goToPage = (next: number) => {
-    const totalPages = data?.total_pages ?? 1;
-    if (next < 1 || next > totalPages) return;
-    setPage(next);
-  };
-
   const totalPages = data?.total_pages ?? 1;
-  const canPrev = page > 1;
-  const canNext = page < totalPages;
   const results = data?.results ?? [];
-  const pageWindow = getPageWindow(page, totalPages);
   const showSkeleton = isLoading || (isFetching && results.length === 0);
 
   return (
@@ -64,11 +43,7 @@ export const GenrePage = () => {
               ← {english ? "All genres" : "Все жанры"}
             </NavLink>
             <h1 className="text-xl sm:text-2xl text-white font-semibold">
-              {genreName !== ""
-                ? genreName
-                : english
-                  ? "Genre"
-                  : "Жанр"}
+              {genreName !== "" ? genreName : english ? "Genre" : "Жанр"}
               <span className="text-white/40 text-sm sm:text-base font-normal ml-2">
                 {movieKind === "movie"
                   ? english
@@ -105,15 +80,15 @@ export const GenrePage = () => {
 
         {isError && (
           <p className="text-red-400 text-sm sm:text-base py-10 text-center animate-[fade-in_0.4s_ease-out]">
-            {english ? "Failed to load titles." : "Не удалось загрузить список."}
+            {english
+              ? "Failed to load titles."
+              : "Не удалось загрузить список."}
           </p>
         )}
 
         {!showSkeleton && !isError && results.length === 0 && (
           <p className="text-zinc-400 py-10 text-center text-sm sm:text-base animate-[fade-in_0.4s_ease-out]">
-            {english
-              ? "No titles in this genre."
-              : "В этом жанре нет тайтлов."}
+            {english ? "No titles in this genre." : "В этом жанре нет тайтлов."}
           </p>
         )}
 
@@ -162,67 +137,13 @@ export const GenrePage = () => {
       </section>
 
       {totalPages > 1 && (
-        <footer className="flex justify-center animate-[fade-in_0.4s_ease-out]">
-          <div className="flex items-center gap-1 sm:gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                goToPage(page - 1);
-              }}
-              disabled={!canPrev}
-              aria-label="Previous page"
-              className="text-lg sm:text-xl text-white bg-zinc-800 hover:bg-zinc-700 p-2 px-3 rounded disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-zinc-800 cursor-pointer transition"
-            >
-              ‹
-            </button>
-
-            <span className="sm:hidden text-lg text-yellow-400 bg-zinc-800 p-2 px-3 rounded select-none">
-              {page}
-            </span>
-
-            <div className="hidden sm:flex items-center gap-1 sm:gap-2">
-              {pageWindow.map((p, i) =>
-                p === -1 ? (
-                  <span
-                    key={`ellipsis-${String(i)}`}
-                    className="text-white/50 px-1 select-none"
-                  >
-                    …
-                  </span>
-                ) : (
-                  <button
-                    key={p}
-                    type="button"
-                    onClick={() => {
-                      goToPage(p);
-                    }}
-                    aria-label={`Page ${String(p)}`}
-                    aria-current={p === page ? "page" : undefined}
-                    className={`min-w-9 text-center p-2 px-3 rounded cursor-pointer transition ${
-                      p === page
-                        ? "bg-yellow-400 text-black font-semibold"
-                        : "bg-zinc-800 text-white hover:bg-zinc-700"
-                    }`}
-                  >
-                    {p}
-                  </button>
-                ),
-              )}
-            </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                goToPage(page + 1);
-              }}
-              disabled={!canNext}
-              aria-label="Next page"
-              className="text-lg sm:text-xl text-white bg-zinc-800 hover:bg-zinc-700 p-2 px-3 rounded disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-zinc-800 cursor-pointer transition"
-            >
-              ›
-            </button>
-          </div>
-        </footer>
+        <Pagination
+          page={page}
+          totalPages={totalPages}
+          onChange={(next) => {
+            setPage(next);
+          }}
+        />
       )}
     </div>
   );

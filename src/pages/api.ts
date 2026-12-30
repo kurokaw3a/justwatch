@@ -92,6 +92,12 @@ export const homeApi = baseApi.injectEndpoints({
       query: (id: string) =>
         `/person/${id}/combined_credits?language=${getLanguage()}`,
     }),
+    getMovieExternalIds: builder.query<{ imdb_id: string | null }, string>({
+      query: (id: string) => `/movie/${id}/external_ids`,
+    }),
+    getTvExternalIds: builder.query<{ imdb_id: string | null }, string>({
+      query: (id: string) => `/tv/${id}/external_ids`,
+    }),
   }),
 });
 
@@ -114,4 +120,6 @@ export const {
   useGetTvCreditsQuery,
   useGetPersonQuery,
   useGetPersonCreditsQuery,
+  useGetMovieExternalIdsQuery,
+  useGetTvExternalIdsQuery,
 } = homeApi;

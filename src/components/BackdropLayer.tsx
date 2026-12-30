@@ -40,7 +40,7 @@ export const BackdropLayer = ({ path }: { path: string | null }) => {
           className="fixed inset-0 -z-1 bg-cover bg-center animate-[fade-in_0.6s_ease-out]"
         />
       )}
-      <div className="fixed inset-0 -z-1 bg-black/35" />
+      <div className="fixed inset-0 -z-1 bg-black/45" />
     </>
   );
 };
